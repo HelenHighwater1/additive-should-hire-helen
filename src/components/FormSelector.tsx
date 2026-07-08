@@ -40,9 +40,6 @@ export function FormSelector({ selected, onToggle }: Props) {
           </button>
         )
       })}
-      <span className="px-1 font-mono text-[11px] text-ink-500">
-        select up to 3 forms, or choose one of the &lsquo;hard cases&rsquo; below
-      </span>
     </div>
   )
 }

@@ -202,6 +202,9 @@ function App() {
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-6 sm:px-8">
+        <p className="mb-2 font-mono text-[11px] text-ink-500">
+          select up to 3 forms, or choose one of the &lsquo;hard cases&rsquo; below
+        </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <FormSelector selected={selected} onToggle={toggleForm} />
           <button
@@ -209,10 +212,10 @@ function App() {
             data-tour="replay"
             onClick={replayMerge}
             disabled={selected.length === 0}
-            className={`min-h-11 rounded-sm px-5 font-mono text-sm font-medium transition-colors ${
+            className={`min-h-11 rounded-sm px-5 font-mono text-sm font-medium transition-all ${
               selected.length === 0
                 ? 'cursor-not-allowed bg-ink-700 text-ink-500'
-                : 'bg-ink-100 text-ink-950 hover:bg-white'
+                : 'bg-transform text-ink-950 shadow-[0_1px_8px_rgba(224,195,104,0.25)] hover:brightness-110'
             }`}
           >
             Replay merge

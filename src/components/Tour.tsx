@@ -15,29 +15,29 @@ function buildSteps(isDesktop: boolean): TourStep[] {
     {
       id: 'welcome',
       title: 'Welcome, Additive team, to my demo app!',
-      body: 'Most people assume the hard part of your problem is reading the PDF. This demo is about what happens after extraction — many differently-shaped K-1s collapsing into one clean, canonical schema. Let me give you a quick tour.',
+      body: 'Most people assume the hard part of your problem is reading the PDF. This demo is about what happens after extraction - many differently-shaped K-1s collapsing into one clean, canonical schema. Let me give you a quick tour.',
     },
   ]
   if (!isDesktop) {
     steps.push({
       id: 'mobile',
       title: 'One heads-up: you’re on a small screen',
-      body: 'The animated provenance web that connects source fields to the schema needs a wide viewport, so it’s hidden here. Everything else — the forms, the schema, and the hard cases — works great on your phone, but for the full experience, open this on a laptop.',
+      body: 'The animated provenance web that connects source fields to the schema needs a wide viewport, so it’s hidden here. Everything else - the forms, the schema, and the hard cases - works great on your phone, but for the full experience, open this on a laptop.',
     })
   }
   steps.push(
     {
       id: 'sources',
       title: 'The source forms',
-      body: 'Each card is a real form with real 2024 line references — a partnership K-1, a trust K-1, and California’s state equivalent. Notice they don’t agree on box numbers, terminology, or even what "Box 1" means.',
+      body: 'Each card is a real form with real 2024 line references - a partnership K-1, a trust K-1, and California’s state equivalent. Notice they don’t agree on box numbers, terminology, or even what "Box 1" means.',
       targetSelector: '[data-tour="sources"]',
     },
     {
       id: 'schema',
       title: 'One canonical schema',
       body: isDesktop
-        ? 'Everything converges into the versioned schema on the right. Hover any field to trace it back to the exact source form and line — for accounting-firm reviewers, auditability is the whole game.'
-        : 'Everything converges into the versioned schema below the forms. Tap any field to trace it back to the exact source form and line — for accounting-firm reviewers, auditability is the whole game.',
+        ? 'Everything converges into the versioned schema on the right. Hover any field to trace it back to the exact source form and line - for accounting-firm reviewers, auditability is the whole game.'
+        : 'Everything converges into the versioned schema below the forms. Tap any field to trace it back to the exact source form and line - for accounting-firm reviewers, auditability is the whole game.',
       targetSelector: '[data-tour="schema"]',
     },
     {
@@ -50,8 +50,8 @@ function buildSteps(isDesktop: boolean): TourStep[] {
       id: 'try',
       title: 'Try it out!',
       body: isDesktop
-        ? 'Start with hard case 1 — "Same box number, different meaning" — and watch Box 1 route to two different places. Then hit "Replay merge" to watch the convergence sweep again.'
-        : 'Start with hard case 1 — "Same box number, different meaning" — and watch Box 1 route to two different places. Then tap "Replay merge" to re-run the fill.',
+        ? 'Start with hard case 1 - "Same box number, different meaning" - and watch Box 1 route to two different places. Then hit "Replay merge" to watch the convergence sweep again.'
+        : 'Start with hard case 1 - "Same box number, different meaning" - and watch Box 1 route to two different places. Then tap "Replay merge" to re-run the fill.',
     },
   )
   return steps
