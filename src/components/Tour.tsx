@@ -15,7 +15,7 @@ function buildSteps(isDesktop: boolean): TourStep[] {
     {
       id: 'welcome',
       title: 'Welcome, Additive team, to my demo app!',
-      body: 'Most people assume the hard part of your problem is reading the PDF. This demo is about what happens after extraction - many differently-shaped K-1s collapsing into one clean, canonical schema. Let me give you a quick tour.',
+      body: 'I built this to explore the normalization layer of tax document processing: what happens after extraction, when many differently-shaped K-1s need to collapse into one clean, canonical schema. Let me give you a quick tour.',
     },
   ]
   if (!isDesktop) {
