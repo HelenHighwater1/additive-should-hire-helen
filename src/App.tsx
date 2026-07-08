@@ -7,7 +7,10 @@ import { SourceFormCard } from './components/SourceFormCard.tsx'
 import { SchemaPanel } from './components/SchemaPanel.tsx'
 import { ResidualPanel } from './components/ResidualPanel.tsx'
 import { ConnectorLayer } from './components/ConnectorLayer.tsx'
+import { EdgeCasePanel } from './components/EdgeCasePanel.tsx'
 import { useConnectors, useIsDesktop } from './hooks/useConnectors.ts'
+import type { EdgeCase } from './types.ts'
+import { EDGE_CASES_BY_ID } from './data/edgeCases.ts'
 
 const DEFAULT_SELECTION: FormId[] = ['fed-1065', 'fed-1041', 'ca-565']
 const TILTS = [-0.35, 0.3, -0.2]
@@ -22,6 +25,7 @@ function App() {
   const [activeRecordIndex, setActiveRecordIndex] = useState(0)
   const [focusedPath, setFocusedPath] = useState<string | null>(null)
   const [focusedFieldId, setFocusedFieldId] = useState<string | null>(null)
+  const [activeEdgeCaseId, setActiveEdgeCaseId] = useState<string | null>(null)
   const isDesktop = useIsDesktop()
   const schemaColumnRef = useRef<HTMLDivElement>(null)
 
@@ -64,11 +68,29 @@ function App() {
     setIsNormalized(false)
     setSweeping(false)
     setActiveRecordIndex(0)
+    setActiveEdgeCaseId(null)
     clearFocus()
+  }
+
+  const activateEdgeCase = (edgeCase: EdgeCase | null) => {
+    clearFocus()
+    if (!edgeCase) {
+      setActiveEdgeCaseId(null)
+      return
+    }
+    setActiveEdgeCaseId(edgeCase.id)
+    setSelected(edgeCase.forms)
+    setIsNormalized(true)
+    setSweeping(false)
+    setAnimateKey((k) => k + 1)
+    const recs = normalize(edgeCase.forms).records
+    const idx = recs.findIndex((r) => r.entityId === edgeCase.recordEntity)
+    setActiveRecordIndex(idx >= 0 ? idx : 0)
   }
 
   const handleNormalize = () => {
     clearFocus()
+    setActiveEdgeCaseId(null)
     if (isNormalized) {
       setIsNormalized(false)
       setSweeping(false)
@@ -96,37 +118,40 @@ function App() {
     if (fieldId !== null) setFocusedPath(null)
   }
 
+  const activeEdgeCase = activeEdgeCaseId ? EDGE_CASES_BY_ID.get(activeEdgeCaseId) : undefined
+
   // Canonical path focused → spotlight every source field feeding it, across forms.
   const highlightedFieldIds = useMemo(() => {
-    if (!focusedPath || !result) return new Set<string>()
-    const ids = result.contributionsByPath.get(focusedPath)?.map((c) => c.fieldId) ?? []
-    return new Set(ids)
-  }, [focusedPath, result])
+    const ids = new Set<string>(activeEdgeCase?.fieldIds ?? [])
+    if (focusedPath && result) {
+      for (const c of result.contributionsByPath.get(focusedPath) ?? []) ids.add(c.fieldId)
+    }
+    return ids
+  }, [focusedPath, result, activeEdgeCase])
 
   // Source field focused → spotlight the canonical paths it feeds.
   const pathsFromFocusedField = useMemo(() => {
-    if (!focusedFieldId) return new Set<string>()
-    for (const form of selectedForms) {
-      const field = form.fields.find((f) => f.id === focusedFieldId)
-      if (field) {
-        return new Set(
-          field.mappings
-            .map((m) => m.targetPath ?? '__residual__')
-            .filter((p): p is string => p !== null),
-        )
+    const paths = new Set<string>(activeEdgeCase?.targetPaths ?? [])
+    if (focusedFieldId) {
+      for (const form of selectedForms) {
+        const field = form.fields.find((f) => f.id === focusedFieldId)
+        if (field) {
+          for (const m of field.mappings) paths.add(m.targetPath ?? '__residual__')
+        }
       }
     }
-    return new Set<string>()
-  }, [focusedFieldId, selectedForms])
+    return paths
+  }, [focusedFieldId, selectedForms, activeEdgeCase])
 
   const emphasizedConnectorIds = useMemo(() => {
     const ids = new Set<string>()
     for (const c of connectors) {
       if (focusedPath && c.targetPath === focusedPath) ids.add(c.id)
       if (focusedFieldId && c.fieldId === focusedFieldId) ids.add(c.id)
+      if (activeEdgeCase?.fieldIds.includes(c.fieldId)) ids.add(c.id)
     }
     return ids
-  }, [connectors, focusedPath, focusedFieldId])
+  }, [connectors, focusedPath, focusedFieldId, activeEdgeCase])
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -135,7 +160,9 @@ function App() {
           connectors={connectors}
           mode={sweeping ? 'sweep' : 'rest'}
           emphasizedIds={emphasizedConnectorIds}
-          hasEmphasis={focusedPath !== null || focusedFieldId !== null}
+          hasEmphasis={
+            focusedPath !== null || focusedFieldId !== null || activeEdgeCase !== undefined
+          }
         />
       )}
 
@@ -168,6 +195,23 @@ function App() {
           >
             {isNormalized ? 'Reset' : 'Normalize'}
           </button>
+        </div>
+
+        <EdgeCasePanel activeId={activeEdgeCaseId} onActivate={activateEdgeCase} />
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="flex items-center gap-1.5 text-[11px] text-ink-400">
+            <span className="h-2.5 w-0.75 rounded-full bg-direct" /> direct 1:1
+          </span>
+          <span className="flex items-center gap-1.5 text-[11px] text-ink-400">
+            <span className="h-2.5 w-0.75 rounded-full bg-transform" /> needs transform
+          </span>
+          <span className="flex items-center gap-1.5 text-[11px] text-ink-400">
+            <span className="h-2.5 w-0.75 rounded-full bg-collision" /> collision / no slot
+          </span>
+          <span className="text-[11px] text-ink-500">
+            Hover or tap any field to trace provenance both ways.
+          </span>
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,53%)_minmax(0,47%)] lg:gap-10">

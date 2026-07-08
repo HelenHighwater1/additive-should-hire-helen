@@ -207,4 +207,8 @@ export interface EdgeCase {
   fieldIds: string[]
   /** Canonical paths involved. */
   targetPaths: string[]
+  /** Forms auto-selected when the case is activated. */
+  forms: FormId[]
+  /** Record tab that best shows the case. */
+  recordEntity: EntityId
 }
