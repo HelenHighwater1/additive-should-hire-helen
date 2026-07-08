@@ -173,17 +173,31 @@ function App() {
           <h1 className="font-display text-2xl font-medium tracking-tight text-ink-100">
             K-1 Schema Normalizer
           </h1>
-          <p className="text-sm text-ink-400">
-            Many forms in. One schema out. Extraction is assumed — this visualizes
-            normalization.
-          </p>
-          <button
-            type="button"
-            onClick={() => setTourOpen(true)}
-            className="ml-auto font-mono text-xs text-ink-400 underline decoration-ink-600 underline-offset-4 transition-colors hover:text-ink-100"
-          >
-            Tour
-          </button>
+          <nav className="ml-auto flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <a
+              href="https://heyimhelen.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-xs text-ink-400 underline decoration-ink-600 underline-offset-4 transition-colors hover:text-ink-100"
+            >
+              Helen&rsquo;s Portfolio
+            </a>
+            <a
+              href="https://github.com/HelenHighwater1/additive-should-hire-helen#hey-additive-team"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-xs text-ink-400 underline decoration-ink-600 underline-offset-4 transition-colors hover:text-ink-100"
+            >
+              GitHub
+            </a>
+            <button
+              type="button"
+              onClick={() => setTourOpen(true)}
+              className="font-mono text-xs text-ink-400 underline decoration-ink-600 underline-offset-4 transition-colors hover:text-ink-100"
+            >
+              Tour
+            </button>
+          </nav>
         </div>
       </header>
 
