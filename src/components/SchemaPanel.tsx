@@ -183,7 +183,7 @@ export function SchemaPanel({
       <div className="overflow-x-auto px-3 py-3">
         {!record ? (
           <p className="px-1.5 py-6 text-center font-mono text-[11.5px] text-ink-500">
-            Select forms and normalize to fill the schema.
+            Select at least one source form to fill the schema.
           </p>
         ) : (
           <div className="min-w-0" key={animateKey}>

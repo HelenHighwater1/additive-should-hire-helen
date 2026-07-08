@@ -28,7 +28,8 @@ export function ConnectorLayer({ connectors, mode, emphasizedIds, hasEmphasis }:
     >
       {connectors.map((c) => {
         const emphasized = emphasizedIds.has(c.id)
-        const restOpacity = hasEmphasis ? (emphasized ? 0.95 : 0.04) : 0.16
+        // Always present: the web never disappears, focus just rebalances it.
+        const restOpacity = hasEmphasis ? (emphasized ? 0.95 : 0.08) : 0.24
         const opacity = mode === 'sweep' ? 0.85 : restOpacity
         return (
           <g key={c.id}>
@@ -36,7 +37,7 @@ export function ConnectorLayer({ connectors, mode, emphasizedIds, hasEmphasis }:
               d={connectorPath(c)}
               fill="none"
               stroke={STROKE[c.cls]}
-              strokeWidth={emphasized ? 1.6 : 1}
+              strokeWidth={emphasized ? 2 : 1}
               initial={
                 reducedMotion || mode === 'rest'
                   ? { pathLength: 1, opacity }

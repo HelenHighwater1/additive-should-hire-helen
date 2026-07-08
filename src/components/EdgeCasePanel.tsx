@@ -10,7 +10,7 @@ interface Props {
 export function EdgeCasePanel({ activeId, onActivate }: Props) {
   const active = EDGE_CASES.find((e) => e.id === activeId) ?? null
   return (
-    <section className="mt-5">
+    <section className="mt-5" data-tour="hardcases">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
         <h2 className="shrink-0 font-mono text-[11px] tracking-widest text-ink-400 uppercase">
           Hard cases

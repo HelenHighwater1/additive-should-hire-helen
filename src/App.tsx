@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FormId } from './types.ts'
+import type { EdgeCase, FormId } from './types.ts'
 import { FORMS_BY_ID } from './data/forms.ts'
+import { EDGE_CASES_BY_ID } from './data/edgeCases.ts'
 import { normalize } from './lib/normalize.ts'
 import { FormSelector } from './components/FormSelector.tsx'
 import { SourceFormCard } from './components/SourceFormCard.tsx'
@@ -8,9 +9,8 @@ import { SchemaPanel } from './components/SchemaPanel.tsx'
 import { ResidualPanel } from './components/ResidualPanel.tsx'
 import { ConnectorLayer } from './components/ConnectorLayer.tsx'
 import { EdgeCasePanel } from './components/EdgeCasePanel.tsx'
+import { Tour, TOUR_SEEN_KEY } from './components/Tour.tsx'
 import { useConnectors, useIsDesktop } from './hooks/useConnectors.ts'
-import type { EdgeCase } from './types.ts'
-import { EDGE_CASES_BY_ID } from './data/edgeCases.ts'
 
 const DEFAULT_SELECTION: FormId[] = ['fed-1065', 'fed-1041', 'ca-565']
 const TILTS = [-0.35, 0.3, -0.2]
@@ -19,13 +19,13 @@ const CARD_OFFSETS = ['lg:mr-10', 'lg:mr-2', 'lg:mr-16']
 
 function App() {
   const [selected, setSelected] = useState<FormId[]>(DEFAULT_SELECTION)
-  const [isNormalized, setIsNormalized] = useState(false)
   const [animateKey, setAnimateKey] = useState(0)
   const [sweeping, setSweeping] = useState(false)
   const [activeRecordIndex, setActiveRecordIndex] = useState(0)
   const [focusedPath, setFocusedPath] = useState<string | null>(null)
   const [focusedFieldId, setFocusedFieldId] = useState<string | null>(null)
   const [activeEdgeCaseId, setActiveEdgeCaseId] = useState<string | null>(null)
+  const [tourOpen, setTourOpen] = useState(() => !localStorage.getItem(TOUR_SEEN_KEY))
   const isDesktop = useIsDesktop()
   const schemaColumnRef = useRef<HTMLDivElement>(null)
 
@@ -33,12 +33,21 @@ function App() {
     .map((id) => FORMS_BY_ID.get(id))
     .filter((f) => f !== undefined)
 
+  // Normalization is always live — no gate. Selection changes re-normalize.
   const result = useMemo(
-    () => (isNormalized && selected.length > 0 ? normalize(selected) : null),
-    [isNormalized, selected],
+    () => (selected.length > 0 ? normalize(selected) : null),
+    [selected],
   )
   const records = result?.records ?? []
   const record = records[Math.min(activeRecordIndex, Math.max(records.length - 1, 0))] ?? null
+
+  // Replay the convergence sweep on load and whenever the form set changes.
+  const selectionKey = selected.join(',')
+  useEffect(() => {
+    if (selectionKey === '') return
+    setAnimateKey((k) => k + 1)
+    setSweeping(true)
+  }, [selectionKey])
 
   const connectors = useConnectors(result, isDesktop, [
     activeRecordIndex,
@@ -48,7 +57,7 @@ function App() {
     selected,
   ])
 
-  // The convergence sweep runs once per normalize, then settles to a dim web.
+  // The sweep runs once, then settles into the always-on provenance web.
   useEffect(() => {
     if (!sweeping || connectors.length === 0) return
     const total = connectors.length * 45 + 1100
@@ -65,8 +74,6 @@ function App() {
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id],
     )
-    setIsNormalized(false)
-    setSweeping(false)
     setActiveRecordIndex(0)
     setActiveEdgeCaseId(null)
     clearFocus()
@@ -80,27 +87,15 @@ function App() {
     }
     setActiveEdgeCaseId(edgeCase.id)
     setSelected(edgeCase.forms)
-    setIsNormalized(true)
-    setSweeping(false)
-    setAnimateKey((k) => k + 1)
     const recs = normalize(edgeCase.forms).records
     const idx = recs.findIndex((r) => r.entityId === edgeCase.recordEntity)
     setActiveRecordIndex(idx >= 0 ? idx : 0)
   }
 
-  const handleNormalize = () => {
+  const replayMerge = () => {
     clearFocus()
-    setActiveEdgeCaseId(null)
-    if (isNormalized) {
-      setIsNormalized(false)
-      setSweeping(false)
-      return
-    }
-    if (selected.length === 0) return
-    setIsNormalized(true)
-    setSweeping(true)
     setAnimateKey((k) => k + 1)
-    // On mobile the schema panel is below the fold — bring it into view.
+    setSweeping(true)
     if (!isDesktop) {
       requestAnimationFrame(() => {
         schemaColumnRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -116,6 +111,11 @@ function App() {
   const handleFieldFocus = (fieldId: string | null) => {
     setFocusedFieldId(fieldId)
     if (fieldId !== null) setFocusedPath(null)
+  }
+
+  const closeTour = () => {
+    setTourOpen(false)
+    localStorage.setItem(TOUR_SEEN_KEY, '1')
   }
 
   const activeEdgeCase = activeEdgeCaseId ? EDGE_CASES_BY_ID.get(activeEdgeCaseId) : undefined
@@ -155,7 +155,7 @@ function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {isDesktop && result && (
+      {isDesktop && connectors.length > 0 && (
         <ConnectorLayer
           connectors={connectors}
           mode={sweeping ? 'sweep' : 'rest'}
@@ -166,6 +166,8 @@ function App() {
         />
       )}
 
+      {tourOpen && <Tour isDesktop={isDesktop} onClose={closeTour} />}
+
       <header className="border-b border-ink-700 px-5 py-4 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-baseline gap-x-4 gap-y-1">
           <h1 className="font-display text-2xl font-medium tracking-tight text-ink-100">
@@ -175,6 +177,13 @@ function App() {
             Many forms in. One schema out. Extraction is assumed — this visualizes
             normalization.
           </p>
+          <button
+            type="button"
+            onClick={() => setTourOpen(true)}
+            className="ml-auto font-mono text-xs text-ink-400 underline decoration-ink-600 underline-offset-4 transition-colors hover:text-ink-100"
+          >
+            Tour
+          </button>
         </div>
       </header>
 
@@ -183,17 +192,16 @@ function App() {
           <FormSelector selected={selected} onToggle={toggleForm} />
           <button
             type="button"
-            onClick={handleNormalize}
+            data-tour="replay"
+            onClick={replayMerge}
             disabled={selected.length === 0}
             className={`min-h-11 rounded-sm px-5 font-mono text-sm font-medium transition-colors ${
-              isNormalized
-                ? 'border border-ink-600 text-ink-300 hover:border-ink-400 hover:text-ink-100'
-                : selected.length === 0
-                  ? 'cursor-not-allowed bg-ink-700 text-ink-500'
-                  : 'bg-ink-100 text-ink-950 hover:bg-white'
+              selected.length === 0
+                ? 'cursor-not-allowed bg-ink-700 text-ink-500'
+                : 'bg-ink-100 text-ink-950 hover:bg-white'
             }`}
           >
-            {isNormalized ? 'Reset' : 'Normalize'}
+            Replay merge
           </button>
         </div>
 
@@ -216,7 +224,7 @@ function App() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,53%)_minmax(0,47%)] lg:gap-10">
           {/* Sources */}
-          <div className="min-w-0 space-y-5">
+          <div className="min-w-0 space-y-5" data-tour="sources">
             {selectedForms.length === 0 ? (
               <div className="rounded-md border border-dashed border-ink-600 px-6 py-14 text-center">
                 <p className="font-display text-lg text-ink-300">No forms selected</p>
@@ -242,6 +250,7 @@ function App() {
           {/* Target */}
           <div
             ref={schemaColumnRef}
+            data-tour="schema"
             className="min-w-0 scroll-mt-4 space-y-5 lg:sticky lg:top-6 lg:self-start"
           >
             <SchemaPanel

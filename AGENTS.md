@@ -118,9 +118,29 @@ Reference screenshots live in the chat context; the look to loosely match:
    treatments per the responsive strategy above.
 5. **Edge-case showcase + copy.** The five hard cases discoverable via
    annotations/toggle; honest footer disclaimer; microcopy pass.
-6. **Ship.** README (thesis in 3 sentences + run instructions), GitHub repo,
-   Vercel deploy, cross-browser + reduced-motion QA, and a full responsive
-   pass at 375 / 430 / 768 / 1280 / 1920px.
+6. **Ship.** README, GitHub repo, Vercel deploy, cross-browser +
+   reduced-motion QA, and a full responsive pass at 375 / 430 / 768 /
+   1280 / 1920px.
+   - README note: Helen wants the README written as a direct message TO the
+     Additive team (application context), not a generic project README. Draft
+     it with her before shipping — do not write it unilaterally.
+
+## Post-review changes (Helen's design pass, Jul 8)
+
+1. **Onboarding tour on load** — modal card sequence addressed directly to
+   the Additive team, same warm/direct voice as her Lindy demo tour
+   ("Welcome, Additive team, to my demo app!" energy): short cards, progress
+   segments on top, Skip / Back / Next, spotlight the relevant panel per
+   step, concrete "try this" finale.
+2. **Mobile-aware tour** — on narrow viewports the tour includes a card
+   acknowledging the demo is best on a wide screen; that card must NOT
+   appear on desktop.
+3. **Connectors always present** — the provenance web stays visible at all
+   times once mappings exist; focus makes the relevant lines bolder rather
+   than hiding the rest.
+4. **Normalize gate rethought** — auto-normalize on load and on selection
+   change; the sweep replays on change; the button becomes a "Replay"
+   affordance instead of a required gate.
 
 ## Risk register (things that would make a reviewer bounce)
 

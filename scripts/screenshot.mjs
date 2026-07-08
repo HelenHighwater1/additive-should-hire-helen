@@ -1,6 +1,7 @@
 /**
- * Visual QA helper: screenshots the app at desktop + mobile widths,
- * before and after clicking Normalize. Run: node scripts/screenshot.mjs
+ * Visual QA helper: screenshots the app at desktop + mobile widths.
+ * The app auto-normalizes on load; the tour is pre-dismissed via localStorage.
+ * Run: node scripts/screenshot.mjs
  */
 import { chromium } from 'playwright'
 
@@ -12,24 +13,22 @@ mkdirSync(OUT, { recursive: true })
 const browser = await chromium.launch()
 
 async function shoot(name, width, height, actions) {
-  const page = await browser.newPage({ viewport: { width, height } })
+  const context = await browser.newContext({ viewport: { width, height } })
+  await context.addInitScript(() => localStorage.setItem('k1-tour-seen', '1'))
+  const page = await context.newPage()
   await page.goto(BASE)
-  await page.waitForTimeout(600)
+  await page.waitForTimeout(2800) // let the initial sweep settle
   if (actions) await actions(page)
   await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true })
-  await page.close()
+  await context.close()
   console.log(`${OUT}/${name}.png`)
 }
 
-await shoot('desktop-initial', 1440, 900)
-await shoot('desktop-normalized', 1440, 900, async (page) => {
-  await page.getByRole('button', { name: 'Normalize' }).click()
-  await page.waitForTimeout(2600)
+await shoot('desktop-loaded', 1440, 900)
+await shoot('desktop-replay-mid', 1440, 900, async (page) => {
+  await page.getByRole('button', { name: 'Replay merge' }).click()
+  await page.waitForTimeout(500) // capture mid-sweep
 })
-await shoot('mobile-initial', 390, 844)
-await shoot('mobile-normalized', 390, 844, async (page) => {
-  await page.getByRole('button', { name: 'Normalize' }).click()
-  await page.waitForTimeout(2600)
-})
+await shoot('mobile-loaded', 390, 844)
 
 await browser.close()
