@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Warm charcoal neutrals — deliberately not Tailwind slate */
+  --color-ink-950: #161513;
+  --color-ink-900: #1e1c19;
+  --color-ink-850: #232019;
+  --color-ink-800: #272420;
+  --color-ink-700: #363229;
+  --color-ink-600: #4d473c;
+  --color-ink-500: #6e675a;
+  --color-ink-400: #8d8577;
+  --color-ink-300: #aba396;
+  --color-ink-200: #cdc7bb;
+  --color-ink-100: #e6e2d8;
+
+  /* Paper tones for source-document cards */
+  --color-paper: #f2f0e9;
+  --color-paper-shade: #e8e5db;
+  --color-paper-line: #d6d2c4;
+  --color-paper-ink: #2a2723;
+  --color-paper-faint: #7d776b;
+
+  /* Semantic accents (loosely from Additive's product palette) */
+  --color-direct: #35a37e; /* teal — 1:1 mapping */
+  --color-direct-dim: #23543f;
+  --color-transform: #e0c368; /* amber — transformed mapping */
+  --color-transform-dim: #6e5f2e;
+  --color-collision: #e0757e; /* coral — collisions / edge cases */
+  --color-collision-dim: #6e3a40;
+
+  --font-display: 'Newsreader Variable', 'Georgia', serif;
+  --font-sans: 'Instrument Sans Variable', 'Helvetica Neue', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Menlo', monospace;
+}
+
+html {
+  background-color: var(--color-ink-900);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--color-transform);
+  color: var(--color-ink-950);
+}
