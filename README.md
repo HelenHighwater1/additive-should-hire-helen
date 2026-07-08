@@ -1,6 +1,8 @@
 # Hey, Additive team.
 Check out this [demo](https://additive-should-hire-helen.vercel.app/) I made for you !
-<img src="public/additive-screenshot.png" alt="K-1 Schema Normalizer demo — source K-1 forms on the left converging into one canonical schema on the right" width="720" />
+<a href="https://additive-should-hire-helen.vercel.app/">
+  <img src="public/additive-screenshot.png" alt="K-1 Schema Normalizer demo — source K-1 forms on the left converging into one canonical schema on the right" width="720" />
+</a>
 
 ## Why I built this
 
