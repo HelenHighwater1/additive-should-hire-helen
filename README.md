@@ -2,7 +2,7 @@
 
 ## Why I built this
 
-Everyone assumes the hard part of what you do is reading the PDF. Spending time with your product convinced me the deeper systems problem is normalization: a 1065, an 1120-S, a 1041, and sixty-five state variants all disagree about box numbers, terminology, and even what "Box 1" means - and it all has to collapse into one clean, versioned schema that downstream software can trust. So instead of telling you I understood that, I built something that shows it.
+I wanted to make you guys a demo to just show my interest.  I chose schema to be the main point of this because I think that is probably a really important aspect of your work, and it is likely you already have a tool like this.  
 
 ## What it does
 
@@ -12,7 +12,7 @@ The five "hard cases" buttons are the part I care about most: Box 1 meaning ordi
 
 ## Honest notes
 
-I obviously used AI to build this demo (given I started this project shortly after my 9:18am email, and I'm getting ready to host this on Vercel at 11:50am). I'm also not a tax practitioner - if I've still gotten a detail wrong somewhere, I'd genuinely like to hear about it. I made this because:
+I obviously used AI to build this demo (given I started this project shortly after my 9:18am email, and I'm getting ready to host this on Vercel at noon). I'm also not a tax practitioner - if I've still gotten a detail wrong somewhere, I'd genuinely like to hear about it. I made this because:
 
 1- I love engaging in new challenges, and just applying to jobs all day sucks (see my [blog](https://www.anyway-i-shipped-it.com) for more details)
 
