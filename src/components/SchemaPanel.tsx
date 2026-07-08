@@ -17,6 +17,8 @@ interface Props {
   onPathFocus: (path: string | null) => void
   /** Canonical paths fed by the currently focused source field. */
   pathsFromFocusedField: Set<string>
+  /** Retriggers the staggered row entrance right after normalizing. */
+  animateKey: number
 }
 
 function entityValue(record: NormalizedRecord, path: string): string | number | null {
@@ -86,11 +88,18 @@ export function SchemaPanel({
   focusedPath,
   onPathFocus,
   pathsFromFocusedField,
+  animateKey,
 }: Props) {
   const contributionsFor = (path: string): Contribution[] => {
     if (!result || !record) return []
     const all = result.contributionsByPath.get(path) ?? []
     return all.filter((c) => FORMS_BY_ID.get(c.formId)?.entityId === record.entityId)
+  }
+
+  let rowIdx = 0
+  const enterProps = () => {
+    const delay = rowIdx++ * 45
+    return { className: 'row-enter', style: { animationDelay: `${delay}ms` } }
   }
 
   const row = (opts: {
@@ -104,8 +113,10 @@ export function SchemaPanel({
     const contributions = contributionsFor(path)
     const isFocused = focusedPath === path
     const isFedByField = pathsFromFocusedField.has(path)
+    const enter = enterProps()
     return (
       <Fragment key={path}>
+        <div {...enter}>
         <button
           type="button"
           data-target-path={path}
@@ -136,6 +147,7 @@ export function SchemaPanel({
           </p>
         )}
         {isFocused && <ProvenanceDetail contributions={contributions} />}
+        </div>
       </Fragment>
     )
   }
@@ -174,7 +186,7 @@ export function SchemaPanel({
             Select forms and normalize to fill the schema.
           </p>
         ) : (
-          <div className="min-w-0">
+          <div className="min-w-0" key={animateKey}>
             <p className="px-1.5 font-mono text-[11.5px] leading-relaxed">
               <span className="text-ink-300">schema_version:</span>{' '}
               <span className="text-direct">"{SCHEMA_VERSION}"</span>
@@ -223,10 +235,10 @@ export function SchemaPanel({
                 <>
                   <div className="ml-3 space-y-1.5 border-l border-ink-800 pl-1">
                     {record.stateAdjustments.map((sa, i) => (
+                      <div key={i} {...enterProps()}>
                       <button
-                        key={i}
                         type="button"
-                        data-target-path={`state_adjustments[${i}]`}
+                        data-adjustment-source={sa.sourceFieldId}
                         onClick={() =>
                           onPathFocus(focusedPath === 'state_adjustments' ? null : 'state_adjustments')
                         }
@@ -250,6 +262,7 @@ export function SchemaPanel({
                         <br />
                         <span className="text-[10px] text-ink-500">{sa.reason}</span>
                       </button>
+                      </div>
                     ))}
                   </div>
                   <p className="px-1.5 font-mono text-[11.5px] text-ink-200">]</p>
@@ -266,10 +279,10 @@ export function SchemaPanel({
                 <>
                   <div className="ml-3 space-y-1.5 border-l border-ink-800 pl-1">
                     {record.footnotes.map((fn) => (
+                      <div key={fn.id} {...enterProps()}>
                       <button
-                        key={fn.id}
                         type="button"
-                        data-target-path="footnotes"
+                        data-footnote-source={fn.sourceFieldId}
                         onClick={() => onPathFocus(focusedPath === 'footnotes' ? null : 'footnotes')}
                         onMouseEnter={() => onPathFocus('footnotes')}
                         onMouseLeave={() => onPathFocus(null)}
@@ -292,6 +305,7 @@ export function SchemaPanel({
                         <br />
                         <span className="text-[10px] leading-snug text-ink-400">{fn.text}</span>
                       </button>
+                      </div>
                     ))}
                   </div>
                   <p className="px-1.5 font-mono text-[11.5px] text-ink-200">]</p>

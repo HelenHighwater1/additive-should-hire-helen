@@ -28,6 +28,7 @@ export function ResidualPanel({ residuals, focusedFieldId, onFieldFocus }: Props
             <li key={r.sourceFieldId}>
               <button
                 type="button"
+                data-residual-source={r.sourceFieldId}
                 onClick={() => onFieldFocus(isFocused ? null : r.sourceFieldId)}
                 onMouseEnter={() => onFieldFocus(r.sourceFieldId)}
                 onMouseLeave={() => onFieldFocus(null)}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormId } from './types.ts'
 import { FORMS_BY_ID } from './data/forms.ts'
 import { normalize } from './lib/normalize.ts'
@@ -6,16 +6,24 @@ import { FormSelector } from './components/FormSelector.tsx'
 import { SourceFormCard } from './components/SourceFormCard.tsx'
 import { SchemaPanel } from './components/SchemaPanel.tsx'
 import { ResidualPanel } from './components/ResidualPanel.tsx'
+import { ConnectorLayer } from './components/ConnectorLayer.tsx'
+import { useConnectors, useIsDesktop } from './hooks/useConnectors.ts'
 
 const DEFAULT_SELECTION: FormId[] = ['fed-1065', 'fed-1041', 'ca-565']
 const TILTS = [-0.35, 0.3, -0.2]
+// Varied right margins so connector curves have room and the desk feels hand-placed.
+const CARD_OFFSETS = ['lg:mr-10', 'lg:mr-2', 'lg:mr-16']
 
 function App() {
   const [selected, setSelected] = useState<FormId[]>(DEFAULT_SELECTION)
   const [isNormalized, setIsNormalized] = useState(false)
+  const [animateKey, setAnimateKey] = useState(0)
+  const [sweeping, setSweeping] = useState(false)
   const [activeRecordIndex, setActiveRecordIndex] = useState(0)
   const [focusedPath, setFocusedPath] = useState<string | null>(null)
   const [focusedFieldId, setFocusedFieldId] = useState<string | null>(null)
+  const isDesktop = useIsDesktop()
+  const schemaColumnRef = useRef<HTMLDivElement>(null)
 
   const selectedForms = selected
     .map((id) => FORMS_BY_ID.get(id))
@@ -28,14 +36,54 @@ function App() {
   const records = result?.records ?? []
   const record = records[Math.min(activeRecordIndex, Math.max(records.length - 1, 0))] ?? null
 
+  const connectors = useConnectors(result, isDesktop, [
+    activeRecordIndex,
+    focusedPath,
+    focusedFieldId,
+    animateKey,
+    selected,
+  ])
+
+  // The convergence sweep runs once per normalize, then settles to a dim web.
+  useEffect(() => {
+    if (!sweeping || connectors.length === 0) return
+    const total = connectors.length * 45 + 1100
+    const t = setTimeout(() => setSweeping(false), total)
+    return () => clearTimeout(t)
+  }, [sweeping, connectors.length])
+
+  const clearFocus = () => {
+    setFocusedPath(null)
+    setFocusedFieldId(null)
+  }
+
   const toggleForm = (id: FormId) => {
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id],
     )
     setIsNormalized(false)
-    setFocusedPath(null)
-    setFocusedFieldId(null)
+    setSweeping(false)
     setActiveRecordIndex(0)
+    clearFocus()
+  }
+
+  const handleNormalize = () => {
+    clearFocus()
+    if (isNormalized) {
+      setIsNormalized(false)
+      setSweeping(false)
+      return
+    }
+    if (selected.length === 0) return
+    setIsNormalized(true)
+    setSweeping(true)
+    setAnimateKey((k) => k + 1)
+    // On mobile the schema panel is below the fold — bring it into view.
+    if (!isDesktop) {
+      requestAnimationFrame(() => {
+        schemaColumnRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
   }
 
   const handlePathFocus = (path: string | null) => {
@@ -63,7 +111,7 @@ function App() {
       if (field) {
         return new Set(
           field.mappings
-            .map((m) => m.targetPath)
+            .map((m) => m.targetPath ?? '__residual__')
             .filter((p): p is string => p !== null),
         )
       }
@@ -71,8 +119,26 @@ function App() {
     return new Set<string>()
   }, [focusedFieldId, selectedForms])
 
+  const emphasizedConnectorIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const c of connectors) {
+      if (focusedPath && c.targetPath === focusedPath) ids.add(c.id)
+      if (focusedFieldId && c.fieldId === focusedFieldId) ids.add(c.id)
+    }
+    return ids
+  }, [connectors, focusedPath, focusedFieldId])
+
   return (
     <div className="flex min-h-dvh flex-col">
+      {isDesktop && result && (
+        <ConnectorLayer
+          connectors={connectors}
+          mode={sweeping ? 'sweep' : 'rest'}
+          emphasizedIds={emphasizedConnectorIds}
+          hasEmphasis={focusedPath !== null || focusedFieldId !== null}
+        />
+      )}
+
       <header className="border-b border-ink-700 px-5 py-4 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-baseline gap-x-4 gap-y-1">
           <h1 className="font-display text-2xl font-medium tracking-tight text-ink-100">
@@ -90,15 +156,7 @@ function App() {
           <FormSelector selected={selected} onToggle={toggleForm} />
           <button
             type="button"
-            onClick={() => {
-              if (isNormalized) {
-                setIsNormalized(false)
-              } else if (selected.length > 0) {
-                setIsNormalized(true)
-              }
-              setFocusedPath(null)
-              setFocusedFieldId(null)
-            }}
+            onClick={handleNormalize}
             disabled={selected.length === 0}
             className={`min-h-11 rounded-sm px-5 font-mono text-sm font-medium transition-colors ${
               isNormalized
@@ -112,7 +170,7 @@ function App() {
           </button>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,54%)_minmax(0,46%)]">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,53%)_minmax(0,47%)] lg:gap-10">
           {/* Sources */}
           <div className="min-w-0 space-y-5">
             {selectedForms.length === 0 ? (
@@ -124,29 +182,37 @@ function App() {
               </div>
             ) : (
               selectedForms.map((form, i) => (
-                <SourceFormCard
-                  key={form.id}
-                  form={form}
-                  tilt={TILTS[i % TILTS.length]}
-                  highlightedFieldIds={highlightedFieldIds}
-                  focusedFieldId={focusedFieldId}
-                  onFieldFocus={handleFieldFocus}
-                />
+                <div key={form.id} className={CARD_OFFSETS[i % CARD_OFFSETS.length]}>
+                  <SourceFormCard
+                    form={form}
+                    tilt={TILTS[i % TILTS.length]}
+                    highlightedFieldIds={highlightedFieldIds}
+                    focusedFieldId={focusedFieldId}
+                    onFieldFocus={handleFieldFocus}
+                  />
+                </div>
               ))
             )}
           </div>
 
           {/* Target */}
-          <div className="min-w-0 space-y-5 lg:sticky lg:top-6 lg:self-start">
+          <div
+            ref={schemaColumnRef}
+            className="min-w-0 scroll-mt-4 space-y-5 lg:sticky lg:top-6 lg:self-start"
+          >
             <SchemaPanel
               result={result}
               record={record}
               records={records}
               activeRecordIndex={activeRecordIndex}
-              onRecordChange={setActiveRecordIndex}
+              onRecordChange={(i) => {
+                setActiveRecordIndex(i)
+                clearFocus()
+              }}
               focusedPath={focusedPath}
               onPathFocus={handlePathFocus}
               pathsFromFocusedField={pathsFromFocusedField}
+              animateKey={animateKey}
             />
             {result && (
               <ResidualPanel
