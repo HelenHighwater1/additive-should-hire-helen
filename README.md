@@ -1,4 +1,6 @@
 # Hey, Additive team.
+Check out this [demo](https://additive-should-hire-helen.vercel.app/) I made for you !
+<img src="public/additive-screenshot.png" alt="K-1 Schema Normalizer demo — source K-1 forms on the left converging into one canonical schema on the right" width="720" />
 
 ## Why I built this
 
@@ -10,7 +12,7 @@ The left side is a stack of source K-1s with real 2024 line references - federal
 
 The five "hard cases" buttons are the part I care about most: Box 1 meaning ordinary business income on a 1065 but interest income on a 1041, Section 199A living at three different addresses across three forms, guaranteed payments as a structural null rather than a missing value, one federal number fanning out to California's (federal, adjustment, CA-law) triple, and footnotes as first-class linked data.
 
-## Honest notes
+## Some notes
 
 I obviously used AI to build this demo (given I started this project shortly after my 9:18am email, and I'm getting ready to host this on Vercel at noon). I'm also not a tax practitioner - if I've still gotten a detail wrong somewhere, I'd genuinely like to hear about it. I made this because:
 
